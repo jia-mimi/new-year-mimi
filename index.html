@@ -214,7 +214,7 @@ function startCountdown(){
   targets=digitTargets(3);cparts=[];
   for(var i=0;i<targets.length;i++)
     cparts.push({x:W/2+(Math.random()-.5)*W,y:H/2+(Math.random()-.5)*H,vx:0,vy:0,tx:targets[i][0],ty:targets[i][1]});
-  tone(880,.5,.12);
+  tone(784,.9,.12);
 }
 function drawCountdown(t){
   var el=t-cdStart,per=1200,idx=Math.floor(el/per);
@@ -223,7 +223,7 @@ function drawCountdown(t){
   if(n!==cdNum){cdNum=n;targets=digitTargets(n);
     for(var i=0;i<cparts.length;i++){var tg=targets[i%targets.length];cparts[i].tx=tg[0];cparts[i].ty=tg[1];
       var a=Math.random()*6.28,sp=2+Math.random()*4;cparts[i].vx=Math.cos(a)*sp;cparts[i].vy=Math.sin(a)*sp;}
-    tone(660+ (3-n)*160,.5,.12);
+    tone(n===2?880:1047,.9,.12);
   }
   // ring
   ctx.beginPath();ctx.arc(W/2,H*0.46,Math.min(W,H)*0.34,0,6.29);
@@ -345,7 +345,7 @@ function tone(freq,dur,vol,when){
 var MELODY=[523,659,784,1047,784,659,587,659,523,659,784,880,784,659,587,523];
 function playMusic(){
   var i=0;
-  function step(){if(stage<2)return;tone(MELODY[i%MELODY.length],1.4,.10);i++;
+  function step(){if(stage<3){musicTimer=setTimeout(step,400);return;}tone(MELODY[i%MELODY.length],1.4,.10);i++;
     musicTimer=setTimeout(step,620);}
   step();
 }
