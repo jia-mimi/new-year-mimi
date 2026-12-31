@@ -230,10 +230,10 @@ function petalHeart(c,cx,cy,scale,palette,t,bright){
   }
   c.globalAlpha=1;
   // surrounding tiny particles fading outward
-  for(var ap=0;ap<190;ap++){
+  for(var ap=0;ap<80;ap++){
     var aa=(ap*2.399)%6.283;
     var dist=Math.pow((ap%47)/47,1.35);
-    var ar=(15+dist*34)*scale;
+    var ar=(15+dist*20)*scale;
     var ax=cx+Math.cos(aa+t*0.00010)*ar*1.18;
     var ay=cy+Math.sin(aa+t*0.00010)*ar*.85;
     c.globalAlpha=(1-dist)*(.35+.5*Math.abs(Math.sin(t*0.002+ap*1.3)))*bright;
