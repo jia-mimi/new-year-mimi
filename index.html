@@ -113,7 +113,7 @@ function bg(t){
     for(var k=0;k<pp.length;k++){var q=pp[k];
       if(front?q.z<0:q.z>=0)continue;
       var eb=.18+.82*Math.pow(q.edge,2.4);
-      var dim=(stage===3?.62:(q.y<H*0.52?.30:1));
+      var dim=(stage===3?.95:(q.y<H*0.52?.30:1));
       ctx.globalAlpha=(front?.30+.62*q.z:.10+.10*(1+q.z))*eb*dim;
       ctx.beginPath();ctx.arc(q.x,q.y,q.r*(front?1:.85),0,6.29);
       ctx.fillStyle=q.c;
