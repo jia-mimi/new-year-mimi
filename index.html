@@ -342,11 +342,11 @@ function tone(freq,dur,vol,when){
     o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
   });
 }
-var MELODY=[523,659,784,1047,784,659,587,659,523,659,784,880,784,659,587,523];
+var MELODY=[440,523,659,587,523,440,392,440,523,587,659,784,659,587,523,587,440,392,330,392,440,0,440,523];
 function playMusic(){
   var i=0;
-  function step(){if(stage<3){musicTimer=setTimeout(step,400);return;}tone(MELODY[i%MELODY.length],1.4,.10);i++;
-    musicTimer=setTimeout(step,620);}
+  function step(){if(stage<3){musicTimer=setTimeout(step,400);return;}if(MELODY[i%MELODY.length])tone(MELODY[i%MELODY.length],2.2,.055);i++;
+    musicTimer=setTimeout(step,780);}
   step();
 }
 function boom(){
