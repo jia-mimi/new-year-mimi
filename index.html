@@ -319,12 +319,20 @@ function drawFireworks(t){
 /* audio */
 var AC=null,master=null,soundOn=true,musicTimer=null;
 function initAudio(){
-  if(AC)return;
-  try{AC=new(window.AudioContext||window.webkitAudioContext)();
-  master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);}catch(e){}
+  try{
+    if(!AC){
+      AC=new(window.AudioContext||window.webkitAudioContext)();
+      master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+    }
+    if(AC.state==='suspended')AC.resume();
+    // unlock: play a silent buffer inside the user gesture (WeChat)
+    var buf=AC.createBuffer(1,1,22050),src=AC.createBufferSource();
+    src.buffer=buf;src.connect(master);src.start(0);
+  }catch(e){}
 }
 function tone(freq,dur,vol,when){
   if(!AC||!soundOn)return;
+  if(AC.state==='suspended')AC.resume();
   var t=AC.currentTime+(when||0);
   [1,2,3].forEach(function(m,i){
     var o=AC.createOscillator(),g=AC.createGain();
@@ -400,7 +408,7 @@ function burstHearts(){
   var r=yesBtn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   for(var i=0;i<70;i++){var a=Math.random()*6.28,sp=1+Math.random()*3.6;
     sparks.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:1,decay:.02,col:'#ff7fbc',spin:0});}
-  tone(1047,1.2,.14);tone(1319,1.2,.12,.12);
+  initAudio();tone(1047,1.2,.14);tone(1319,1.2,.12,.12);
   setTimeout(function(){
     document.getElementById('p1').classList.add('hidden');
     noBtn.style.display='none';tease.style.opacity=0;
