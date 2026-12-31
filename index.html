@@ -181,6 +181,17 @@ function drawECG(t){
   heart(ectx,w*.80,h*.55,3.0*beat,'#ffb3d9');
 }
 
+/* glow sprites */
+var SPR={};
+function dot(x,y,r,col){
+  var c=SPR[col];
+  if(!c){c=SPR[col]=document.createElement('canvas');c.width=c.height=32;
+    var o=c.getContext('2d'),g=o.createRadialGradient(16,16,0,16,16,16);
+    g.addColorStop(0,col);g.addColorStop(.28,col);g.addColorStop(.3,col+'66');g.addColorStop(1,col+'00');
+    o.fillStyle=g;o.fillRect(0,0,32,32);}
+  ctx.drawImage(c,x-r*3.3,y-r*3.3,r*6.6,r*6.6);
+}
+
 /* countdown particles */
 var cparts=[],targets=[],cdStart=0,cdNum=3,cdPhase='form';
 function digitTargets(n){
@@ -192,8 +203,7 @@ function digitTargets(n){
     if(data[(y*200+x)*4+3]>120)pts.push([x,y]);
   var scale=Math.min(W*0.86/200,H*0.52/260);
   var ox=W/2-100*scale,oy=H*0.46-130*scale,out=[];
-  var step=Math.max(1,Math.floor(pts.length/1100));
-  for(var i=0;i<pts.length;i+=step)out.push([ox+pts[i][0]*scale,oy+pts[i][1]*scale]);
+  for(var i=0;i<1100;i++){var q=pts[Math.floor(i*pts.length/1100)];out.push([ox+q[0]*scale,oy+q[1]*scale]);}
   return out;
 }
 function startCountdown(){
@@ -221,9 +231,7 @@ function drawCountdown(t){
   for(var j=0;j<cparts.length;j++){var p=cparts[j];
     if(scatter){p.x+=p.vx;p.y+=p.vy;p.vx*=.94;p.vy*=.94;}
     else{p.x+=(p.tx-p.x)*.11;p.y+=(p.ty-p.y)*.11;}
-    ctx.beginPath();ctx.arc(p.x,p.y,1.7,0,6.29);
-    ctx.fillStyle=j%5?'rgba(255,225,245,.95)':'rgba(255,150,210,.95)';
-    ctx.shadowColor='#ff8fc7';ctx.shadowBlur=6;ctx.fill();
+    dot(p.x,p.y,1.35,j%5?'#ffe1f5':'#ff96d2');
   }
   ctx.shadowBlur=0;
 }
@@ -268,8 +276,7 @@ function drawFireworks(){
     s.x+=s.vx;s.y+=s.vy;s.vy+=0.028;s.vx*=.985;s.vy*=.99;s.life-=s.decay;
     if(s.life<=0){sparks.splice(j,1);continue;}
     ctx.globalAlpha=Math.max(0,s.life);
-    ctx.beginPath();ctx.arc(s.x,s.y,1.9,0,6.29);ctx.fillStyle=s.col;
-    ctx.shadowColor=s.col;ctx.shadowBlur=8;ctx.fill();
+    dot(s.x,s.y,1.9,s.col);
   }
   ctx.globalAlpha=1;ctx.shadowBlur=0;
   // balloons & hearts rising
@@ -338,13 +345,16 @@ var TEASES=['点不到哦','不许拒绝','别犹豫啦'];
 function dodge(e){
   e.preventDefault();
   var r=noBtn.getBoundingClientRect(),yr=yesBtn.getBoundingClientRect();
+  if(stage!==1)return;
   if(!noBtn.classList.contains('fixed')){
-    noBtn.classList.add('fixed');noBtn.style.left=r.left+'px';noBtn.style.top=r.top+'px';
+    var sp=document.createElement('span');sp.style.width=r.width+'px';noBtn.parentNode.insertBefore(sp,noBtn);
+    document.body.appendChild(noBtn);noBtn.classList.add('fixed');noBtn.style.left=r.left+'px';noBtn.style.top=r.top+'px';
   }
   var bw=r.width,bh=r.height,nx=0,ny=0,tries=0;
   do{
     nx=12+Math.random()*(W-bw-24);
-    ny=H*0.25+Math.random()*(H*0.6);
+    var top=document.querySelector('#p1 h1').getBoundingClientRect().bottom+44;
+    ny=top+Math.random()*Math.max(1,H-top-bh-30);
     tries++;
   }while(tries<24&&nx<yr.right+16&&nx+bw>yr.left-16&&ny<yr.bottom+16&&ny+bh>yr.top-16);
   noBtn.style.left=nx+'px';noBtn.style.top=ny+'px';
