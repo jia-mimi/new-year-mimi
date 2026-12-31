@@ -130,8 +130,8 @@ function bg(t){
       var Y=(zz*q.rr*R*1.95*0.30)+q.th*R;
       var sx=cx+X*ct-Y*stn,sy=cy+X*stn+Y*ct;
       var inner=Math.max(0,1-Math.max(0,q.rr-1)/.85);
-      ctx.globalAlpha=((front?.30:.18)+.70*Math.pow(inner,1.6))*(.62+.38*Math.pow(inner,2));
-      ctx.beginPath();ctx.arc(sx,sy,q.r*(0.65+inner*.75),0,6.29);
+      ctx.globalAlpha=Math.min(1,((front?.55:.22)+.85*Math.pow(inner,1.4))*(.75+.45*Math.pow(inner,2)));
+      ctx.beginPath();ctx.arc(sx,sy,q.r*(front?0.95:0.6)*(0.7+inner*.9),0,6.29);
       ctx.fillStyle=inner>.45?'#FFF8EC':(inner>.25?'#F6DCEC':'#C9A8E8');
       if(q.glow){ctx.shadowColor='#FFE9D2';ctx.shadowBlur=10;}
       ctx.fill();ctx.shadowBlur=0;}
