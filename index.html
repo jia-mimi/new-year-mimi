@@ -44,7 +44,7 @@ button{border:none;cursor:pointer;font-family:inherit;-webkit-user-select:none;u
   <div id="ecgWrap"><canvas id="ecg"></canvas></div>
   <h1>米米，愿意陪我<br>一起跨年吗？</h1>
   <div class="btns">
-    <span class="yes-wrap"><button id="yes">我愿意 ♡</button><span id="holdHint">长按一下，告诉我</span></span>
+    <span class="yes-wrap"><button id="yes">我愿意</button><span id="holdHint" style="opacity:0">长按，把这句愿意说给我听</span></span>
     <button id="no">再想想</button>
   </div>
 </div>
@@ -68,7 +68,7 @@ var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 var W=0,H=0,DPR=1;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);}
 resize();addEventListener('resize',resize);
-var stage=1,holdP=0,holdOn=false,holdDone=false; //1 invite 2 countdown 3 newyear
+var stage=1,holdP=0,holdOn=false,holdDone=false,armed=false,firstPress=false; //1 invite 2 countdown 3 newyear
 var MAXP=2600;
 var t0=performance.now();
 
@@ -419,11 +419,30 @@ yesBtn.addEventListener('pointerdown',function(e){
   e.preventDefault();
   initAudio();if(AC&&AC.state==='suspended')AC.resume();
   document.getElementById('sound').style.display='block';
+  if(!armed){firstPress=true;return;}
   holdOn=true;holdLast=performance.now();
   var hh=document.getElementById('holdHint');hh.textContent='别松手…';hh.style.animation='none';hh.style.opacity=.95;
   cancelAnimationFrame(holdRAF);holdRAF=requestAnimationFrame(holdTick);
 });
 function holdRelease(){
+  if(firstPress&&!armed){
+    firstPress=false;armed=true;
+    yesBtn.textContent='我愿意 ♡';
+    yesBtn.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:450,easing:'ease-out'});
+    var r0=yesBtn.getBoundingClientRect();
+    for(var i=0;i<8;i++){
+      var h=document.createElement('span');h.textContent='♡';
+      h.style.cssText='position:fixed;z-index:6;color:#ff8fc7;font-size:'+(12+Math.random()*10)+'px;pointer-events:none;left:'+(r0.left+Math.random()*r0.width)+'px;top:'+(r0.top-6)+'px;transition:all 1s ease-out;opacity:1';
+      document.body.appendChild(h);
+      (function(el){requestAnimationFrame(function(){
+        el.style.top=(r0.top-56-Math.random()*30)+'px';el.style.opacity='0';
+      });setTimeout(function(){el.remove();},1100);})(h);
+    }
+    tone(880,.8,.08);
+    var hh0=document.getElementById('holdHint');
+    hh0.style.transition='opacity .8s ease';hh0.style.opacity='';
+    return;
+  }
   if(!holdOn||holdDone)return;
   holdOn=false;
   if(holdP<1&&holdP>0.05){
@@ -431,7 +450,7 @@ function holdRelease(){
     var hh2=document.getElementById('holdHint');
     hh2.textContent='再按久一点嘛';hh2.style.animation='none';hh2.style.opacity=.95;
     clearTimeout(hh2._h);hh2._h=setTimeout(function(){
-      hh2.textContent='长按一下，告诉我';hh2.style.animation='';hh2.style.opacity='';
+      hh2.textContent='长按，把这句愿意说给我听';hh2.style.animation='';hh2.style.opacity='';
     },1500);
   }
   holdLast=performance.now();cancelAnimationFrame(holdRAF);holdRAF=requestAnimationFrame(holdTick);
