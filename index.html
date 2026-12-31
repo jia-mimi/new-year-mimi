@@ -44,7 +44,7 @@ button{border:none;cursor:pointer;font-family:inherit;-webkit-user-select:none;u
   <div id="ecgWrap"><canvas id="ecg"></canvas></div>
   <h1>米米，愿意陪我<br>一起跨年吗？</h1>
   <div class="btns">
-    <span class="yes-wrap"><button id="yes">我愿意</button><span id="holdHint" style="opacity:0">长按，把这句愿意说给我听</span></span>
+    <span class="yes-wrap"><button id="yes">我愿意</button><span id="holdHint" style="display:none;opacity:0">长按，把这句愿意说给我听</span></span>
     <button id="no">再想想</button>
   </div>
 </div>
@@ -440,7 +440,7 @@ function holdRelease(){
     }
     tone(880,.8,.08);
     var hh0=document.getElementById('holdHint');
-    hh0.style.transition='opacity .8s ease';hh0.style.opacity='';
+    hh0.style.display='block';hh0.style.transition='opacity .8s ease';requestAnimationFrame(function(){hh0.style.opacity='';});
     return;
   }
   if(!holdOn||holdDone)return;
